@@ -1,0 +1,116 @@
+// BUQDP Group 4 - Accreditation Dashboard data model (v0.2)
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  email    String  @unique
+  password String
+  role     String  // QA_DIRECTOR | CAMPUS_QEC | HOD | VIEWER
+  campus   String? // null = all campuses
+  department String? // HoD scoping (P-02)
+  logs     AuditLog[]
+  evidence Evidence[]
+}
+
+model Council {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique
+  name         String
+  type         String   // HEC_COUNCIL | STATUTORY
+  ratingLabel  String?  // e.g. "Level", "Category"
+  active       Boolean  @default(true)
+  records      AccreditationRecord[]
+}
+
+model Programme {
+  id          Int     @id @default(autoincrement())
+  code        String  @unique
+  title       String
+  level       String  // BS | MS | PhD | BE | MBBS ...
+  department  String
+  faculty     String
+  campus      String
+  startYear   Int
+  records     AccreditationRecord[]
+}
+
+model AccreditationRecord {
+  id            Int       @id @default(autoincrement())
+  programme     Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  programmeId   Int
+  council       Council   @relation(fields: [councilId], references: [id])
+  councilId     Int
+  status        String    // NOT_APPLIED | ZERO_VISIT | IN_PROCESS | ACCREDITED | CONDITIONAL | EXPIRED
+  rating        String?
+  batches       String?
+  approvedIntake Int?
+  decisionDate  DateTime?
+  validFrom     DateTime?
+  validTo       DateTime?
+  letterRef     String?
+  updatedAt     DateTime  @updatedAt
+  visits        Visit[]
+  observations  Observation[]
+  evidence      Evidence[]
+
+  @@unique([programmeId, councilId]) // BR-05 enforced by the database as well
+}
+
+model Visit {
+  id          Int       @id @default(autoincrement())
+  record      AccreditationRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordId    Int
+  type        String    // ZERO | ACCREDITATION | INTERIM | RE_ACCREDITATION
+  scheduledOn DateTime
+  sarDueOn    DateTime?
+  panel       String?
+  outcome     String    @default("SCHEDULED") // SCHEDULED | COMPLETED | POSTPONED
+}
+
+model Observation {
+  id          Int       @id @default(autoincrement())
+  record      AccreditationRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordId    Int
+  criterion   String
+  severity    String    // MAJOR | MINOR
+  description String
+  action      String?
+  owner       String?
+  dueOn       DateTime?
+  status      String    @default("OPEN") // OPEN | IN_PROGRESS | SUBMITTED | VERIFIED
+  createdAt   DateTime  @default(now())
+  evidence    Evidence[]
+}
+
+model Evidence {
+  id            Int      @id @default(autoincrement())
+  record        AccreditationRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordId      Int
+  observation   Observation? @relation(fields: [observationId], references: [id], onDelete: SetNull)
+  observationId Int?
+  criterion     String
+  fileName      String
+  mime          String
+  size          Int
+  storedName    String   @unique // random name inside /uploads, never served directly
+  uploadedBy    User     @relation(fields: [uploadedById], references: [id])
+  uploadedById  Int
+  uploadedAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  action    String
+  entity    String
+  at        DateTime @default(now())
+}

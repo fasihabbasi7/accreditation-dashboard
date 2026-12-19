@@ -1,0 +1,13 @@
+node_modules
+.next
+*.db
+*.db-journal
+.env
+src/generated
+next-env.d.ts
+*.tsbuildinfo
+
+uploads
+test-results
+coverage
+*.snapshot
