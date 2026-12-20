@@ -4,6 +4,8 @@ A web app that tracks which university degree programmes are accredited by their
 
 It is one module of the BU Quality Directorate Portal, built as a student project for a Software Quality Assurance course at Bahria University, Islamabad. The project's focus was testing: 77 system test cases, 19 logged defects, root cause analysis and a corrective action plan.
 
+**[Try the live demo](https://fasihabbasi7.github.io/accreditation-dashboard/)**: pick a role on the sign-in page; the password is `demo123`.
+
 > **Student project with sample data.** This is not an official Bahria University system. All programmes, dates and records are made up.
 
 ![Dashboard](docs/screenshots/dashboard.jpg)
@@ -58,6 +60,9 @@ npm test                          # unit tests with coverage
 npx playwright install chromium   # once
 npm run test:e2e                  # system tests; keep "npm start" running in another terminal
 ```
+
+## About the live demo
+The demo on GitHub Pages runs entirely in your browser. Its pages are saved copies of the real app, taken on 20 December 2026, so the dates and days left stay as they were that day and changes are not saved. To try saving, run the full app as described above. The `docs` folder holds the demo.
 
 ## Built with
 Next.js 16, TypeScript, Tailwind CSS 4, Prisma 7, SQLite through libSQL, Recharts, Vitest, Playwright and axe-core. The typeface is Urbanist (SIL Open Font License), bundled with the app.
